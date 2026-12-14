@@ -130,6 +130,7 @@ func (p *Position) Evaluate() int {
 			score += sign * 30
 		}
 	}
+	score += 10
 	if p.side == White {
 		return score
 	}

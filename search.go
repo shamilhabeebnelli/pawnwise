@@ -85,6 +85,9 @@ func (s *Searcher) outOfTime() bool {
 	if s.stopped {
 		return true
 	}
+	if s.nodes&2047 != 0 {
+		return false
+	}
 	if !s.deadline.IsZero() && time.Now().After(s.deadline) {
 		s.stopped = true
 	}
@@ -124,9 +127,9 @@ func (s *Searcher) order(p *Position, moves []Move, ttMove Move) {
 	})
 }
 
-func (s *Searcher) quiesce(p *Position, alpha, beta, ply int) int {
+func (s *Searcher) quiesce(p *Position, alpha, beta, ply, qdepth int) int {
 	s.nodes++
-	if s.outOfTime() {
+	if s.outOfTime() || qdepth >= 6 {
 		return p.Evaluate()
 	}
 	stand := p.Evaluate()
@@ -136,13 +139,21 @@ func (s *Searcher) quiesce(p *Position, alpha, beta, ply int) int {
 	if stand > alpha {
 		alpha = stand
 	}
-	moves := p.LegalMoves()
-	s.order(p, moves, Move{})
-	for _, m := range moves {
+	for _, m := range p.pseudoMoves() {
 		if !m.Capture && m.Promo == NoPiece {
 			continue
 		}
-		score := -s.quiesce(p.MakeMove(m), -beta, -alpha, ply+1)
+		if m.Capture && !m.EnPass {
+			_, victim, ok := p.pieceAt(int(m.To))
+			if ok && stand+pieceValue[victim]+200 < alpha {
+				continue
+			}
+		}
+		next := p.MakeMove(m)
+		if next.inCheck(p.side) {
+			continue
+		}
+		score := -s.quiesce(next, -beta, -alpha, ply+1, qdepth+1)
 		if score >= beta {
 			return beta
 		}
@@ -165,7 +176,7 @@ func (s *Searcher) negamax(p *Position, depth, alpha, beta, ply int) int {
 		return 0
 	}
 	if depth == 0 {
-		return s.quiesce(p, alpha, beta, ply)
+		return s.quiesce(p, alpha, beta, ply, 0)
 	}
 	s.nodes++
 
