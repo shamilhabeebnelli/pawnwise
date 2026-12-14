@@ -173,7 +173,7 @@ document.getElementById("undo").addEventListener("click", () => {
 
 async function boot() {
   const go = new Go();
-  const result = await WebAssembly.instantiateStreaming(fetch("pawnwise.wasm"), go.importObject);
+  const result = await WebAssembly.instantiateStreaming(fetch("pawnwise.wasm?v=" + Date.now()), go.importObject);
   go.run(result.instance);
   for (let i = 0; i < 200 && !window.pawnwise; i++) {
     await new Promise((r) => setTimeout(r, 20));
