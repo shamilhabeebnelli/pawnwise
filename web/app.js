@@ -175,7 +175,14 @@ async function boot() {
   const go = new Go();
   const result = await WebAssembly.instantiateStreaming(fetch("pawnwise.wasm"), go.importObject);
   go.run(result.instance);
+  for (let i = 0; i < 200 && !window.pawnwise; i++) {
+    await new Promise((r) => setTimeout(r, 20));
+  }
   api = window.pawnwise;
+  if (!api) {
+    setStatus("Engine failed to load");
+    return;
+  }
   newGame();
 }
 
