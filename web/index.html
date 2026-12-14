@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pawnwise</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>pawnwise</h1>
+    <p class="tag">A chess engine in Go, running in your browser as WebAssembly.</p>
+  </header>
+  <section class="game">
+    <div class="board-wrap">
+      <div id="board" class="board" aria-label="chess board"></div>
+      <div class="eval" title="evaluation"><div id="evalbar" class="evalbar"></div></div>
+    </div>
+    <aside>
+      <div id="status" class="status">Loading engine</div>
+      <ol id="moves" class="moves"></ol>
+      <div class="buttons">
+        <button id="new">New game</button>
+        <button id="undo">Undo</button>
+      </div>
+      <p class="hint">Click a piece, then a square. You are white.</p>
+      <p id="meta" class="meta"></p>
+    </aside>
+  </section>
+</main>
+<script src="wasm_exec.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -253,3 +253,9 @@ func (p *Position) FEN() string {
 	b.WriteString(strconv.Itoa(p.fullmove))
 	return b.String()
 }
+
+func (p *Position) InCheck() bool { return p.inCheck(p.side) }
+
+func (p *Position) SideToMove() Color { return p.side }
+
+func (p *Position) PieceCount(c Color, pt PieceType) int { return popcount(p.piece[c][pt]) }
