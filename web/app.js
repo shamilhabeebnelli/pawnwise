@@ -126,7 +126,7 @@ function engineTurn() {
   setStatus("Engine thinking");
   setTimeout(() => {
     const started = performance.now();
-    const res = api.bestMove(fen, 500);
+    const res = api.bestMove(fen, 900);
     const ms = Math.round(performance.now() - started);
     if (!res || !res.move) {
       thinking = false;

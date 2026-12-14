@@ -176,6 +176,9 @@ func (s *Searcher) negamax(p *Position, depth, alpha, beta, ply int) int {
 		return 0
 	}
 	if depth == 0 {
+		if ply <= 1 {
+			return p.Evaluate()
+		}
 		return s.quiesce(p, alpha, beta, ply, 0)
 	}
 	s.nodes++
