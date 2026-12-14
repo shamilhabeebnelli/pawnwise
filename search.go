@@ -129,7 +129,7 @@ func (s *Searcher) order(p *Position, moves []Move, ttMove Move) {
 
 func (s *Searcher) quiesce(p *Position, alpha, beta, ply, qdepth int) int {
 	s.nodes++
-	if s.outOfTime() || qdepth >= 6 {
+	if s.outOfTime() || qdepth >= 4 {
 		return p.Evaluate()
 	}
 	stand := p.Evaluate()
@@ -301,7 +301,23 @@ func (s *Searcher) searchRoot(p *Position, depth int) Result {
 			alpha = score
 		}
 	}
+	if bestScore == -Infinity {
+		bestMove = s.staticBest(p, moves)
+		bestScore = p.MakeMove(bestMove).Evaluate()
+	}
 	return Result{Best: bestMove, Score: bestScore}
+}
+
+func (s *Searcher) staticBest(p *Position, moves []Move) Move {
+	best := moves[0]
+	bestScore := -Infinity
+	for _, m := range moves {
+		if score := p.MakeMove(m).Evaluate(); score > bestScore {
+			bestScore = score
+			best = m
+		}
+	}
+	return best
 }
 
 func (s *Searcher) BestMove(p *Position, budget time.Duration) Move {
